@@ -1,5 +1,5 @@
-import { scan } from "../src/scanner.ts";
-import { atLeast, rank, SEVERITY_ORDER } from "../src/severity.ts";
+import { filterFindings, scan } from "../src/scanner.ts";
+import { rank, SEVERITY_ORDER } from "../src/severity.ts";
 import type { Severity } from "../src/types.ts";
 
 const args = [...Deno.args];
@@ -35,12 +35,28 @@ if (!file && Deno.stdin.isTerminal()) {
   Deno.exit(2);
 }
 
-const text = file ? await Deno.readTextFile(file) : await new Response(Deno.stdin.readable).text();
-const result = scan(text);
-const relevant = result.findings.filter((finding) => atLeast(finding.severity, threshold));
+let text: string;
+if (file) {
+  try {
+    text = await Deno.readTextFile(file);
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) {
+      console.error(`erro: arquivo não encontrado: ${file}`);
+    } else {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error(`erro: não foi possível ler '${file}': ${detail}`);
+    }
+    Deno.exit(2);
+  }
+} else {
+  text = await new Response(Deno.stdin.readable).text();
+}
+
+const result = filterFindings(scan(text), threshold);
+const relevant = result.findings;
 
 if (format === "json") {
-  console.log(JSON.stringify({ ...result, findings: relevant, threshold }, null, 2));
+  console.log(JSON.stringify({ ...result, threshold }, null, 2));
 } else if (relevant.length === 0) {
   console.log(`✅ seguro: nenhum achado >= ${threshold}`);
 } else {
