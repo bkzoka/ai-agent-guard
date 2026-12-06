@@ -1,6 +1,6 @@
 import { RULES } from "./rules.ts";
-import { maxSeverity } from "./severity.ts";
-import type { Finding, Rule, ScanResult } from "./types.ts";
+import { atLeast, maxSeverity } from "./severity.ts";
+import type { Finding, Rule, ScanResult, Severity } from "./types.ts";
 
 const MAX_FINDINGS = 1000;
 
@@ -33,6 +33,21 @@ export function scan(text: string, rules: readonly Rule[] = RULES): ScanResult {
   findings.sort((a, b) => a.index - b.index);
   const max = maxSeverity(findings.map((finding) => finding.severity));
   return { findings, maxSeverity: max, safe: findings.length === 0 };
+}
+
+/**
+ * Filtra os achados por severidade mínima, recalculando o resumo
+ * (`maxSeverity` e `safe`) a partir apenas dos achados filtrados.
+ */
+export function filterFindings(result: ScanResult, threshold: Severity): ScanResult {
+  const findings = result.findings.filter((finding) =>
+    atLeast(finding.severity, threshold)
+  );
+  return {
+    findings,
+    maxSeverity: maxSeverity(findings.map((finding) => finding.severity)),
+    safe: findings.length === 0,
+  };
 }
 
 export interface ToolCall {
