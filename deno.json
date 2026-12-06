@@ -1,0 +1,14 @@
+{
+  "name": "@bkzoka/ai-agent-guard",
+  "version": "1.0.0",
+  "exports": "./mod.ts",
+  "tasks": {
+    "check": "deno check mod.ts bin/guard.ts",
+    "test": "deno test tests/",
+    "scan": "deno run --allow-read bin/guard.ts",
+    "demo": "bash scripts/demo.sh"
+  },
+  "compilerOptions": {
+    "strict": true
+  }
+}
