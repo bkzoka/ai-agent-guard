@@ -50,7 +50,7 @@ const tool = scanToolCall({ name: "read_file", args: { path: "../../etc/passwd" 
 if (tool.findings.some((f) => f.category === "tool-abuse")) throw new Error("bloqueado");
 ```
 
-> Usando o repositório clonado, importe de `./mod.ts`. Para publicar no JSR (`jsr:@bkzoka/ai-agent-guard`), basta adicionar um workflow com `deno publish` — a integração do GitHub usada aqui não tem permissão para criar arquivos em `.github/workflows`.
+> Importe de `./mod.ts` no repositório clonado ou de `jsr:@bkzoka/ai-agent-guard` após a publicação. O workflow já está em `.github/workflows/publish.yml`: na primeira vez, rode `npx jsr publish` localmente e vincule o repositório nas configurações do pacote no jsr.io; depois, criar uma tag `v*` publica automaticamente.
 
 - `scan(text)` e `scanToolCall({ name, args })` aceitam um conjunto de `Rule[]` customizado.
 - `maxSeverity` já vem pronto para decisão rápida (ex.: bloquear se `>= high`).
